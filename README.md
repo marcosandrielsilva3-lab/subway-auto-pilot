@@ -1,25 +1,32 @@
-# VolumeTap
+# VolumeTap 0.2.0
 
-Projeto Android nativo em Kotlin para mapear os botões físicos de volume para toques virtuais na tela.
+Projeto Android nativo em Kotlin. O APK é compilado automaticamente pelo GitHub Actions.
 
-## Baixar o APK
+## Baixar e instalar
 
-Quando o fluxo de compilação terminar com sucesso, o APK estará disponível em **[Releases](https://github.com/marcosandrielsilva3-lab/subway-auto-pilot/releases)** com o nome `app-debug.apk`.
+**[Baixar VolumeTap APK 0.2.0](https://github.com/marcosandrielsilva3-lab/subway-auto-pilot/releases/download/volumetap-apk/app-debug.apk)**
 
-## Código-fonte
+[Ver todas as Releases](https://github.com/marcosandrielsilva3-lab/subway-auto-pilot/releases)
 
-O arquivo `VolumeTap-source.tar.gz.b64` contém o projeto Android. O workflow deste repositório decodifica o arquivo, compila o projeto com Gradle e publica o APK como artefato e Release.
+## Atualizações desta versão
 
-## Configuração
+- Os pontos V+ e V− permanecem visíveis sobre outros aplicativos em uma camada de acessibilidade que não recebe toques.
+- Modo de espera, ligado por padrão: quando o Android envia ao serviço os eventos de início/fim de interação por toque, o VolumeTap aguarda o usuário soltar o dedo antes de executar o comando.
+- Se o Android não confirmar a soltura, o comando pendente é descartado por segurança após 30 segundos.
 
-1. Instale o APK.
-2. Abra o VolumeTap.
-3. Ative o serviço **VolumeTap — comandos de volume** em Configurações → Acessibilidade.
-4. Volte ao app e selecione a posição de toque.
-5. Ative o VolumeTap e teste o botão de volume.
+## Limitação técnica importante
 
-## Limitação conhecida
+A API oficial `AccessibilityService.dispatchGesture()` cancela gestos que já estejam em andamento. A espera pode evitar a interrupção apenas nos aparelhos que entregam os eventos de início/fim ao serviço sem alterar a experiência de toque. Isso precisa ser confirmado no aparelho: ao encostar na tela, o status deve mostrar **“Toque detectado”**; ao levantar o dedo, deve mostrar **“Dedo solto”**. Se esses eventos não forem entregues, a API de acessibilidade não consegue garantir multitouch simultâneo. Não foi feito teste físico nesta sessão.
 
-A API `AccessibilityService.dispatchGesture()` do Android cancela gestos que já estejam em andamento quando um gesto novo é enviado. Portanto, o toque virtual pode interromper um analógico ou outro dedo que já esteja pressionado. A compatibilidade em jogos precisa ser verificada em aparelho real.
+## Permissões
 
-Este projeto ainda não foi testado em um aparelho físico. O APK gerado é uma compilação de teste (debug), não uma versão final validada universalmente.
+O app requer que o usuário ative manualmente o serviço VolumeTap em Configurações → Acessibilidade. Não requer root, internet, armazenamento amplo, microfone, câmera ou localização.
+
+## Instalação e teste
+
+1. Baixe o APK e instale. Se o Android informar conflito de assinatura com a versão anterior, desinstale a versão antiga e instale esta.
+2. Abra o app e ative o serviço VolumeTap em Acessibilidade.
+3. Selecione a posição de V+ (e opcionalmente V−).
+4. Os marcadores V+ e V− permanecem visíveis nos outros apps.
+5. Ative o VolumeTap e teste primeiro em uma tela simples.
+6. No jogo, verifique se o status detecta toque e soltura antes de usar o botão de volume enquanto arrasta.
