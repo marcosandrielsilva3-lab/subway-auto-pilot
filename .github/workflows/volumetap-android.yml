@@ -3,6 +3,7 @@ name: Build VolumeTap APK
 on:
   push:
     branches:
+      - main
       - volumetap
   workflow_dispatch:
 
