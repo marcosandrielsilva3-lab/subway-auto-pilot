@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Compile Android APK
+    name: Compile VolumeTap 0.2.0 APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -37,44 +37,11 @@ jobs:
         with:
           gradle-version: '8.13'
 
-      - name: Decode and patch Android project
+      - name: Decode VolumeTap source
         run: |
           base64 --decode VolumeTap-source.tar.gz.b64 > /tmp/VolumeTap-source.tar.gz
           mkdir -p work
           tar -xzf /tmp/VolumeTap-source.tar.gz -C work
-          python3 - <<'PY'
-          from pathlib import Path
-
-          main = Path("work/app/src/main/java/com/volumetap/app/MainActivity.kt")
-          source = main.read_text()
-          signature = "    private fun addButton(parent: LinearLayout, title: String, color: Int, action: () -> Unit): TextView {"
-          overload = """    private fun addButton(parent: LinearLayout, title: String, color: Long, action: () -> Unit): TextView =
-              addButton(parent, title, color.toInt(), action)
-
-          """
-          if signature not in source:
-              raise SystemExit("MainActivity patch point not found")
-          main.write_text(source.replace(signature, overload + signature, 1))
-
-          service = Path("work/app/src/main/java/com/volumetap/app/TapAccessibilityService.kt")
-          source = service.read_text()
-          import_line = "import android.view.KeyEvent"
-          if "import android.view.accessibility.AccessibilityEvent" not in source:
-              if import_line not in source:
-                  raise SystemExit("Accessibility service import patch point not found")
-              source = source.replace(import_line, import_line + "\nimport android.view.accessibility.AccessibilityEvent", 1)
-          interrupt_signature = "    override fun onInterrupt() {"
-          event_handler = """    override fun onAccessibilityEvent(event: AccessibilityEvent) {
-              // Volume-key filtering and gesture dispatch do not require window-content inspection.
-          }
-
-          """
-          if interrupt_signature not in source:
-              raise SystemExit("Accessibility service method patch point not found")
-          if "override fun onAccessibilityEvent" not in source:
-              source = source.replace(interrupt_signature, event_handler + interrupt_signature, 1)
-          service.write_text(source)
-          PY
 
       - name: Build debug APK
         working-directory: work
@@ -86,7 +53,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: VolumeTap-debug-apk
+          name: VolumeTap-0.2.0-debug-apk
           path: work/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
@@ -95,12 +62,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: volumetap-apk
-          name: VolumeTap APK (teste)
+          name: VolumeTap APK 0.2.0 (teste)
           body: |
-            APK de teste gerado pelo GitHub Actions.
+            VolumeTap 0.2.0 — marcadores persistentes e modo de espera de soltura.
 
-            Instale app-debug.apk em um Android 7.0 ou superior.
-            A compilação não foi validada em todos os aparelhos. A API de acessibilidade pode cancelar um gesto já em andamento.
+            Nota: o Android cancela gestos que já estão em andamento ao usar dispatchGesture().
+            A espera só evita isso em aparelhos que entregam eventos de início/fim de toque ao serviço.
+            Multitouch simultâneo ainda não é garantido e exige teste físico.
           files: work/app/build/outputs/apk/debug/app-debug.apk
           overwrite_files: true
           prerelease: true
